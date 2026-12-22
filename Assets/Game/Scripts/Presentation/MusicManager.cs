@@ -69,6 +69,9 @@ namespace DodgeCounter.Presentation
             duckHold = Mathf.Max(duckHold, holdSeconds);
         }
 
+        /// <summary>Keeps the music playing quietly while the fight is paused.</summary>
+        public bool Paused { get; set; }
+
         public void ToggleMute()
         {
             Muted = !Muted;
@@ -108,7 +111,7 @@ namespace DodgeCounter.Presentation
             for (int i = 0; i < LayerCount; i++)
             {
                 current[i] = Mathf.MoveTowards(current[i], Target(i), udt * 1.6f);
-                sources[i].volume = Muted ? 0f : current[i] * duck * volume;
+                sources[i].volume = Muted ? 0f : current[i] * duck * volume * (Paused ? 0.35f : 1f);
                 sources[i].pitch = pitch; // identical on every layer, so they stay in sync
             }
         }

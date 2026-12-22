@@ -15,7 +15,8 @@ namespace DodgeCounter.Core
         PlayerAction,
         EnemyDefeated,
         Victory,
-        Defeat
+        Defeat,
+        Training
     }
 
     /// <summary>The transition rules of the combat loop, kept pure so they can be unit tested.</summary>

@@ -19,8 +19,25 @@ namespace DodgeCounter.Combat
         public int bonusHp;
         public int bonusEnergy;
         public float damageMultiplier = 1f;
+        /// <summary>On top of damageMultiplier, for everything but the basic attack.</summary>
+        public float skillDamageMultiplier = 1f;
+        /// <summary>Applies to energy earned by dodging and by the basic attack, not to potions.</summary>
+        public float energyGainMultiplier = 1f;
+        /// <summary>Above 1 = more time to dodge and parry.</summary>
+        public float dodgeWindowMultiplier = 1f;
+        /// <summary>Scales the extra damage earned by dodging well.</summary>
+        public float counterBonusMultiplier = 1f;
         /// <summary>Equipped skills. Null = every skill in GameContent.</summary>
         public IReadOnlyList<SkillData> skills;
+
+        public CounterBonus Counter(CounterBonus b)
+        {
+            b.DamageMultiplier = 1.0 + (b.DamageMultiplier - 1.0) * counterBonusMultiplier;
+            b.BonusEnergy = EnergyGain(b.BonusEnergy);
+            return b;
+        }
+
+        public int EnergyGain(int amount) => Mathf.RoundToInt(amount * energyGainMultiplier);
     }
 
     /// <summary>Skill availability, energy costs and damage math. No presentation here.</summary>
@@ -28,18 +45,24 @@ namespace DodgeCounter.Combat
     {
         private readonly CombatSettings settings;
         public SkillData BasicAttack { get; }
-        private readonly float damageMultiplier;
+        private readonly float damageMultiplier, skillDamageMultiplier;
         public IReadOnlyList<SkillData> Skills { get; }
 
-        public SkillSystem(CombatSettings settings, SkillData basicAttack, IReadOnlyList<SkillData> skills, float damageMultiplier = 1f)
+        public SkillSystem(CombatSettings settings, SkillData basicAttack, IReadOnlyList<SkillData> skills, float damageMultiplier = 1f, float skillDamageMultiplier = 1f)
         {
             this.settings = settings;
             BasicAttack = basicAttack;
             this.damageMultiplier = damageMultiplier;
+            this.skillDamageMultiplier = skillDamageMultiplier;
             Skills = skills;
         }
 
         public bool CanUse(SkillData skill, ResourcePool energy) => skill != null && energy.Current >= skill.energyCost;
+
+        private float Power(SkillData skill) => skill == BasicAttack ? damageMultiplier : damageMultiplier * skillDamageMultiplier;
+
+        /// <summary>Bleed grows with the player's damage. Weaken is a percentage and does not.</summary>
+        public int StatusPower(SkillData skill) => skill.applies == StatusKind.Bleed ? Mathf.RoundToInt(skill.statusPower * Power(skill)) : skill.statusPower;
 
         public bool IsEmpowered(SkillData skill, CounterBonus bonus)
         {
@@ -49,7 +72,7 @@ namespace DodgeCounter.Combat
 
         public HitResult ComputeHit(SkillData skill, int hitIndex, CounterBonus bonus, bool enemyBroken)
         {
-            float dmg = skill.damagePerHit * (float)bonus.DamageMultiplier * damageMultiplier;
+            float dmg = skill.damagePerHit * (float)bonus.DamageMultiplier * Power(skill);
             bool crit = false;
             if (bonus.CounterChance)
             {

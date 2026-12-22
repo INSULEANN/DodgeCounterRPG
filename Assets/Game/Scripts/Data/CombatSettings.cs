@@ -37,11 +37,11 @@ namespace DodgeCounter.Data
         [Header("Energy")]
         [Min(1)] public int maxEnergy = 100;
         [Min(0)] public int startingEnergy = 30;
-        [Min(0)] public int perfectDodgeEnergy = 18;
-        [Min(0)] public int normalDodgeEnergy = 8;
-        [Min(0)] public int feintReadEnergy = 10;
+        [Min(0)] public int perfectDodgeEnergy = 10;
+        [Min(0)] public int normalDodgeEnergy = 5;
+        [Min(0)] public int feintReadEnergy = 7;
         [Tooltip("Energy for a successful Parry (higher than a Perfect Dodge: it is riskier).")]
-        [Min(0)] public int parryEnergy = 25;
+        [Min(0)] public int parryEnergy = 14;
         [Tooltip("Stagger dealt to the enemy by each Perfect Dodge (it overextends).")]
         [Min(0)] public int perfectDodgeStagger = 6;
 
@@ -49,7 +49,7 @@ namespace DodgeCounter.Data
         [Range(0f, 0.5f)] public float damageBonusPerPerfect = 0.10f;
         [Range(0f, 0.5f)] public float multiPerfectBonus = 0.10f;
         [Range(0f, 0.5f)] public float flawlessBonus = 0.15f;
-        [Min(0)] public int flawlessEnergy = 15;
+        [Min(0)] public int flawlessEnergy = 10;
         [Range(1f, 3f)] public float maxCounterMultiplier = 2f;
         [Tooltip("Basic attack damage multiplier during a Counter Chance (riposte).")]
         [Range(1f, 3f)] public float riposteMultiplier = 1.5f;

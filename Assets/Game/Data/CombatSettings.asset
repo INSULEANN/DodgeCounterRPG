@@ -14,15 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.CombatSettings
   maxEnergy: 100
   startingEnergy: 30
-  perfectDodgeEnergy: 18
-  normalDodgeEnergy: 8
-  feintReadEnergy: 10
-  parryEnergy: 25
+  perfectDodgeEnergy: 10
+  normalDodgeEnergy: 5
+  feintReadEnergy: 7
+  parryEnergy: 14
   perfectDodgeStagger: 6
   damageBonusPerPerfect: 0.1
   multiPerfectBonus: 0.1
   flawlessBonus: 0.15
-  flawlessEnergy: 15
+  flawlessEnergy: 10
   maxCounterMultiplier: 2
   riposteMultiplier: 1.5
   brokenDamageMultiplier: 1.5

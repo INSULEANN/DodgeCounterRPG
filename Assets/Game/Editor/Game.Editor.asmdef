@@ -2,7 +2,9 @@
     "name": "DodgeCounter.Game.Editor",
     "rootNamespace": "DodgeCounter.EditorTools",
     "references": [
-        "DodgeCounter.Game"
+        "DodgeCounter.Game",
+        "Unity.InputSystem",
+        "Unity.Notifications"
     ],
     "includePlatforms": [
         "Editor"

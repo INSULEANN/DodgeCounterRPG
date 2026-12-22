@@ -22,10 +22,20 @@ namespace DodgeCounter.Presentation
         private int next;
         private const int SampleRate = 44100;
 
+        private const string PrefMuted = "dc.sfxMuted";
+
         [Range(0f, 1f)] public float masterVolume = 0.8f;
+        public bool Muted { get; private set; }
+
+        public void ToggleMute()
+        {
+            Muted = !Muted;
+            PlayerPrefs.SetInt(PrefMuted, Muted ? 1 : 0);
+        }
 
         public void Init()
         {
+            Muted = PlayerPrefs.GetInt(PrefMuted, 0) == 1;
             for (int i = 0; i < 16; i++)
             {
                 var s = gameObject.AddComponent<AudioSource>();
@@ -96,7 +106,7 @@ namespace DodgeCounter.Presentation
 
         public void PlayClip(AudioClip clip, float volume = 1f, float pitch = 1f)
         {
-            if (clip == null || sources.Count == 0) return;
+            if (Muted || clip == null || sources.Count == 0) return;
             var s = sources[next];
             next = (next + 1) % sources.Count;
             s.pitch = pitch;

@@ -15,7 +15,7 @@ MonoBehaviour:
   skillName: Attack
   description: Reliable sword strike. Builds energy.
   energyCost: 0
-  energyGain: 8
+  energyGain: 10
   hits: 1
   damagePerHit: 12
   staggerPerHit: 8

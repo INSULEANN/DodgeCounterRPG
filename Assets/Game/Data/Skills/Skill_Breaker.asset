@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.SkillData
   skillName: Breaker
   description: Shield-bash aimed at the stance. Massive stagger.
-  energyCost: 35
+  energyCost: 45
   energyGain: 0
   hits: 1
-  damagePerHit: 14
-  staggerPerHit: 60
+  damagePerHit: 24
+  staggerPerHit: 70
   counterChanceMultiplier: 1
   hitTimes:
   - 0.45

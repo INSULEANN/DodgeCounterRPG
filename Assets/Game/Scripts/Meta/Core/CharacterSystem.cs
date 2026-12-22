@@ -120,10 +120,38 @@ namespace DodgeCounter.Meta
             return true;
         }
 
+        public bool UnequipItem(string itemId) => profile.equippedItems.Remove(itemId);
+
+        public bool IsEquipped(string itemId) => profile.equippedItems.Contains(itemId);
+
+        /// <summary>The item worn in this slot, or null.</summary>
+        public ItemDefinition EquippedIn(EquipSlot slot)
+        {
+            foreach (var id in profile.equippedItems)
+            {
+                var item = defs.Item(id);
+                if (item != null && item.slot == slot) return item;
+            }
+            return null;
+        }
+
+        /// <summary>Stat points to spend, or an unlocked skill that a free slot could hold.</summary>
+        public bool CanImproveBuild => profile.statPoints > 0 ||
+            (profile.equippedSkills.Count < defs.skillSlots && UnlockedSkills().Exists(s => !profile.equippedSkills.Contains(s)));
+
+        /// <summary>An owned item fits a slot that is still empty.</summary>
+        public bool CanFillGearSlot => profile.inventory.Exists(s =>
+        {
+            var item = defs.Item(s.itemId);
+            return item != null && s.count > 0 && item.slot != EquipSlot.None && EquippedIn(item.slot) == null;
+        });
+
+        /// <summary>Equipment can be owned once.</summary>
         public bool Buy(string itemId)
         {
             var item = defs.Item(itemId);
             if (item == null || item.price <= 0 || profile.coins < item.price) return false;
+            if (item.slot != EquipSlot.None && ItemCount(itemId) > 0) return false;
             profile.coins -= item.price;
             AddItem(itemId, 1);
             return true;

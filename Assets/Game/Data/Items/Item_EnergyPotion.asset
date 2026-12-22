@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Item_EnergyPotion
   m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.ItemData
   itemName: Energy Potion
-  description: Restores 40 energy.
+  description: Restores 60 energy.
   kind: 1
-  amount: 40
+  amount: 60
   startingCount: 2
   color: {r: 0.3, g: 0.6, b: 1, a: 1}

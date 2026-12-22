@@ -28,11 +28,18 @@ namespace DodgeCounter.Bootstrap
         [Tooltip("Create a bootstrap automatically when entering Play mode in a scene that has none.")]
         public static bool AutoBootstrap = true;
 
-        [Tooltip("Run the RPG layer (activity, quests, levels, saves). Off until its UI screens exist.")]
+        [Tooltip("Run the RPG layer: character creation and camp first, combat from there. Off = combat prototype alone.")]
         public bool enableMeta;
 
         public CombatManager Combat { get; private set; }
         public MetaGameController Meta { get; private set; }
+        public MetaUIManager MetaUI { get; private set; }
+
+        /// <summary>Set before Start to replace the real save file or step source (tests).</summary>
+        [System.NonSerialized] public ProfileStore profileStore;
+        [System.NonSerialized] public IActivitySource activitySource;
+        [System.NonSerialized] public AccountService accountService;
+        [System.NonSerialized] public IReminderCenter reminderCenter;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoCreate()
@@ -126,7 +133,11 @@ namespace DodgeCounter.Bootstrap
             if (enableMeta)
             {
                 Meta = systems.gameObject.AddComponent<MetaGameController>();
-                Meta.Init(Combat);
+                Meta.Init(Combat, profileStore, activitySource, accountService, reminderCenter);
+                MetaUI = new GameObject("MetaUI").AddComponent<MetaUIManager>();
+                MetaUI.transform.SetParent(transform, false);
+                MetaUI.Init(cam, Meta, Combat, ui, input, audioManager);
+                Meta.OpenLaunchLink();
             }
 
             var debug = systems.gameObject.AddComponent<DebugOverlay>();

@@ -35,10 +35,10 @@ namespace DodgeCounter.Combat
         public Vector3 HitPoint => Rig.Joint(Part.Body).position + Vector3.up * 1.0f * transform.lossyScale.y;
         public Vector3 HeadPoint => Rig.Joint(Part.Head).position + Vector3.up * 0.5f;
 
-        public void Init(EnemyData data, DifficultySettings difficulty)
+        public void Init(EnemyData data, DifficultySettings difficulty, float hpScale = 1f)
         {
             Data = data;
-            int hp = Mathf.Max(1, Mathf.RoundToInt(data.maxHp * (difficulty != null ? difficulty.enemyHpMultiplier : 1f)));
+            int hp = Mathf.Max(1, Mathf.RoundToInt(data.maxHp * hpScale * (difficulty != null ? difficulty.enemyHpMultiplier : 1f)));
             Health = new HealthSystem(hp);
             Stagger = new StaggerSystem(data.maxStagger);
             InitRig(CharacterBuilder.BuildEnemy(transform, data));

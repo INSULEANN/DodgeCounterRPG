@@ -2,7 +2,8 @@
     "name": "DodgeCounter.Game",
     "rootNamespace": "DodgeCounter",
     "references": [
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.Notifications.Unified"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

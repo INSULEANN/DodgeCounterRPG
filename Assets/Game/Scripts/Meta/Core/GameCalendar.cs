@@ -9,6 +9,8 @@ namespace DodgeCounter.Meta
 
         public static int Day(DateTime local) => (int)(local.Date - Epoch).TotalDays;
 
+        public static DateTime Date(int day) => Epoch.AddDays(day);
+
         /// <summary>Weeks start on Monday.</summary>
         public static int Week(int day) => (day + 3) / 7;
 

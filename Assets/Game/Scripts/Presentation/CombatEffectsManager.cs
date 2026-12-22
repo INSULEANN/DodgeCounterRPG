@@ -84,6 +84,14 @@ namespace DodgeCounter.Presentation
             slowMoRemaining = Mathf.Max(slowMoRemaining, realSeconds);
         }
 
+        /// <summary>Freezes the fight. This class owns Time.timeScale, so the pause goes through here.</summary>
+        public bool Paused
+        {
+            get => paused;
+            set { paused = value; Time.timeScale = value ? 0f : 1f; }
+        }
+        private bool paused;
+
         public void ResetTime()
         {
             hitStopRemaining = 0f;
@@ -340,6 +348,7 @@ namespace DodgeCounter.Presentation
 
         private void Update()
         {
+            if (paused) return;
             float udt = Time.unscaledDeltaTime;
 
             // Time scale: hit-stop (0) beats slow motion beats normal.
@@ -364,7 +373,7 @@ namespace DodgeCounter.Presentation
 
         private void LateUpdate()
         {
-            if (shakeTarget == null) return;
+            if (shakeTarget == null || paused) return;
             float udt = Time.unscaledDeltaTime;
             trauma = Mathf.MoveTowards(trauma, 0f, settings.traumaDecayPerSecond * udt);
             float mul = settings.shakeMultiplier * ShakeMultiplierOverride;

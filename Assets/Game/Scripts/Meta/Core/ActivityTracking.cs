@@ -75,9 +75,6 @@ namespace DodgeCounter.Meta
     /// <summary>Per-day activity history on the profile.</summary>
     public sealed class ActivityLog
     {
-        /// <summary>Rough average. Replace with a weight-based formula if the study needs one.</summary>
-        public const double CaloriesPerStep = 0.04;
-
         private readonly PlayerProfile profile;
 
         public ActivityLog(PlayerProfile profile) { this.profile = profile; }
@@ -91,14 +88,14 @@ namespace DodgeCounter.Meta
             return r;
         }
 
-        public void Add(int day, ActivitySample s)
+        public void Add(int day, ActivitySample s, double calories)
         {
             if (s.IsEmpty) return;
             var r = Day(day);
             r.steps += Math.Max(0, s.steps);
             r.distanceMeters += Math.Max(0, s.distanceMeters);
             r.activeSeconds += Math.Max(0, s.activeSeconds);
-            r.calories += Math.Max(0, s.steps) * CaloriesPerStep;
+            r.calories += Math.Max(0, calories);
         }
 
         /// <summary>Total of a metric over an inclusive day range.</summary>

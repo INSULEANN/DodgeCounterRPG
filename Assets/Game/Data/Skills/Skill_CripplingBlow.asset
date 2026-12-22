@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: Skill_CripplingBlow
   m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.SkillData
   skillName: Crippling Blow
-  description: 'Strikes the arms. Weaken: the enemy deals 35% less damage for 2 turns.'
-  energyCost: 25
+  description: 'Strikes the arms. Weaken: the enemy deals 40% less damage for 2 turns.'
+  energyCost: 40
   energyGain: 0
   hits: 1
-  damagePerHit: 16
+  damagePerHit: 20
   staggerPerHit: 15
   counterChanceMultiplier: 1
   applies: 4
   statusTurns: 2
-  statusPower: 35
+  statusPower: 40
   hitTimes:
   - 0.42
   actionDuration: 0.95

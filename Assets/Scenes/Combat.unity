@@ -241,6 +241,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Bootstrap.GameBootstrap
   content: {fileID: 11400000, guid: b084bcaf53c2ded43bb7ca1a1ca82ee8, type: 2}
+  enableMeta: 1
 --- !u!4 &370121940
 Transform:
   m_ObjectHideFlags: 0

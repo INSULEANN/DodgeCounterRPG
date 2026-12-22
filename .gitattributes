@@ -1,0 +1,2 @@
+# Same bytes on Mac and Windows: Git must not convert line endings in Unity files.
+* -text

@@ -128,28 +128,28 @@ namespace DodgeCounter.Data
             warden.extensionPool.AddRange(new[] { A(lib, "RightPunch"), A(lib, "LeftPunch"), A(lib, "Feint"), A(lib, "LowSweep") });
 
             // ---------------- Skills ----------------
-            var attack = Skill(lib, "Attack", "Reliable sword strike. Builds energy.", 0, 8, 1, 12, 8, 1f,
+            var attack = Skill(lib, "Attack", "Reliable sword strike. Builds energy.", 0, 10, 1, 12, 8, 1f,
                 new[] { 0.32f }, 0.75f, PlayerAttackStyle.Basic, ImpactTier.Normal);
-            var heavy = Skill(lib, "Heavy Strike", "A two-handed blow. High damage, strong impact.", 30, 0, 1, 34, 20, 1f,
+            var heavy = Skill(lib, "Heavy Strike", "A two-handed blow. High damage, strong impact.", 50, 0, 1, 38, 20, 1f,
                 new[] { 0.55f }, 1.15f, PlayerAttackStyle.Heavy, ImpactTier.Heavy);
-            var quick = Skill(lib, "Quick Combo", "Four rapid slashes.", 25, 0, 4, 8, 4, 1f,
+            var quick = Skill(lib, "Quick Combo", "Four rapid slashes.", 45, 0, 4, 8, 5, 1f,
                 new[] { 0.25f, 0.4f, 0.55f, 0.75f }, 1.1f, PlayerAttackStyle.Flurry, ImpactTier.Skill);
-            var counter = Skill(lib, "Counter Blow", "Punishes an overextended foe. x2.5 damage after a Perfect Dodge on the final attack.", 20, 0, 1, 18, 12, 2.5f,
+            var counter = Skill(lib, "Counter Blow", "Punishes an overextended foe. x2 damage after a Perfect Dodge on the final attack.", 35, 0, 1, 18, 12, 2f,
                 new[] { 0.3f }, 0.85f, PlayerAttackStyle.Counter, ImpactTier.Skill);
-            var breaker = Skill(lib, "Breaker", "Shield-bash aimed at the stance. Massive stagger.", 35, 0, 1, 14, 60, 1f,
+            var breaker = Skill(lib, "Breaker", "Shield-bash aimed at the stance. Massive stagger.", 45, 0, 1, 24, 70, 1f,
                 new[] { 0.45f }, 1.0f, PlayerAttackStyle.Breaker, ImpactTier.Heavy);
 
-            var rend = Skill(lib, "Rending Slash", "Two deep cuts. Bleed: 9 damage before each of the next 3 enemy turns.", 30, 0, 2, 9, 5, 1f,
+            var rend = Skill(lib, "Rending Slash", "Two deep cuts. Bleed: 12 or more damage before each of the next 3 enemy turns.", 45, 0, 2, 10, 5, 1f,
                 new[] { 0.35f, 0.62f }, 1.05f, PlayerAttackStyle.Rend, ImpactTier.Skill);
-            rend.applies = StatusKind.Bleed; rend.statusTurns = 3; rend.statusPower = 9;
-            var cripple = Skill(lib, "Crippling Blow", "Strikes the arms. Weaken: the enemy deals 35% less damage for 2 turns.", 25, 0, 1, 16, 15, 1f,
+            rend.applies = StatusKind.Bleed; rend.statusTurns = 3; rend.statusPower = 12;
+            var cripple = Skill(lib, "Crippling Blow", "Strikes the arms. Weaken: the enemy deals 40% less damage for 2 turns.", 40, 0, 1, 20, 15, 1f,
                 new[] { 0.42f }, 0.95f, PlayerAttackStyle.Cripple, ImpactTier.Heavy);
-            cripple.applies = StatusKind.Weaken; cripple.statusTurns = 2; cripple.statusPower = 35;
+            cripple.applies = StatusKind.Weaken; cripple.statusTurns = 2; cripple.statusPower = 40;
 
             // ---------------- Items ----------------
-            var potion = Item(lib, "Healing Potion", "Restores 35 HP.", ItemKind.Heal, 35, 2, new Color(0.9f, 0.25f, 0.3f));
-            var ether = Item(lib, "Energy Potion", "Restores 40 energy.", ItemKind.Energy, 40, 2, new Color(0.3f, 0.6f, 1f));
-            var herb = Item(lib, "Cleansing Herb", "Cures Poison and Daze, restores 15 HP.", ItemKind.Cleanse, 15, 2, new Color(0.5f, 0.95f, 0.5f));
+            var potion = Item(lib, "Healing Potion", "Restores 35% HP.", ItemKind.Heal, 35, 2, new Color(0.9f, 0.25f, 0.3f));
+            var ether = Item(lib, "Energy Potion", "Restores 60 energy.", ItemKind.Energy, 60, 2, new Color(0.3f, 0.6f, 1f));
+            var herb = Item(lib, "Cleansing Herb", "Cures Poison and Daze, restores 15% HP.", ItemKind.Cleanse, 15, 2, new Color(0.5f, 0.95f, 0.5f));
 
             // ---------------- Difficulty + settings ----------------
             var easy = Difficulty(lib, "Easy", 160, 420, 140, 1.3f, 0.9f, 0, 0.7f, 0.9f, 140);

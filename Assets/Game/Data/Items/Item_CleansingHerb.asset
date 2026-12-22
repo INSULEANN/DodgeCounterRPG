@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_CleansingHerb
   m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.ItemData
   itemName: Cleansing Herb
-  description: Cures Poison and Daze, restores 15 HP.
+  description: Cures Poison and Daze, restores 15% HP.
   kind: 2
   amount: 15
   startingCount: 2

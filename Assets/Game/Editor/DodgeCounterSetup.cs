@@ -64,6 +64,7 @@ namespace DodgeCounter.EditorTools
 
             var boot = new GameObject("GameBootstrap").AddComponent<GameBootstrap>();
             boot.content = AssetDatabase.LoadAssetAtPath<GameContent>(DataRoot + "/GameContent.asset");
+            boot.enableMeta = true;
 
             Directory.CreateDirectory("Assets/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);

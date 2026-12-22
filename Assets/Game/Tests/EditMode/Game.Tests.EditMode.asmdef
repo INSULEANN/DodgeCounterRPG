@@ -4,7 +4,9 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "DodgeCounter.Game"
+        "DodgeCounter.Game",
+        "DodgeCounter.Game.Editor",
+        "DodgeCounter.Game.Tests.PlayMode"
     ],
     "includePlatforms": [
         "Editor"

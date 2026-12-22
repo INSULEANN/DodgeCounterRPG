@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_HealingPotion
   m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.ItemData
   itemName: Healing Potion
-  description: Restores 35 HP.
+  description: Restores 35% HP.
   kind: 0
   amount: 35
   startingCount: 2

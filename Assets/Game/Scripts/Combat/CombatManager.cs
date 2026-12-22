@@ -21,7 +21,7 @@ namespace DodgeCounter.Combat
     /// Combat rules live in Core (ComboRunner, DodgeEvaluator, CombatFlow, CounterBonus); this class connects them to
     /// input, the characters, effects, audio and UI. It never decides dodge success itself.
     /// </summary>
-    public class CombatManager : MonoBehaviour
+    public partial class CombatManager : MonoBehaviour
     {
         // ---------------- wiring ----------------
         private GameContent content;
@@ -46,6 +46,8 @@ namespace DodgeCounter.Combat
         private int PlayerMaxHp => Difficulty.Current.playerMaxHp + loadout.bonusHp;
         private int PlayerMaxEnergy => settings.maxEnergy + loadout.bonusEnergy;
 
+        private IReadOnlyList<EnemyData> encounters; // of this run: a stage, or all of them
+        private float enemyHpScale = 1f, enemyDamageScale = 1f; // how strong the stage makes them
         private int encounterIndex;
         private CounterBonus bonus = CounterBonus.None;
         private bool freeTurn;
@@ -55,6 +57,7 @@ namespace DodgeCounter.Combat
         private ItemData pendingItem;
         private Action resultPrimary, resultSecondary;
         private Coroutine actionRoutine;
+        private Action campExit;            // set when the RPG layer is running
 
         // ---------------- public state (debug overlay, tests) ----------------
         public ComboRunner Runner { get; } = new ComboRunner();
@@ -95,6 +98,7 @@ namespace DodgeCounter.Combat
             AudioManager audioManager, MusicManager musicManager, PlayerInputHandler inputHandler)
         {
             content = gameContent;
+            encounters = content.encounters;
             settings = content.combatSettings != null ? content.combatSettings : ScriptableObject.CreateInstance<CombatSettings>();
             world = worldRoot;
             ui = combatUi;
@@ -134,9 +138,9 @@ namespace DodgeCounter.Combat
 
             input.DirectionPressed += OnDirection;
             input.DodgeButtonPressed += OnDodgeButton;
-            input.ConfirmPressed += () => ui.HandleConfirm();
-            input.BackPressed += () => { if (ui.HandleBack()) sfx.Play(Sfx.UiMove); };
-            input.NumberPressed += n => ui.HandleNumber(n);
+            input.ConfirmPressed += () => { if (Paused) Resume(); else ui.HandleConfirm(); };
+            input.BackPressed += OnBack; // also the back button of an Android phone
+            input.NumberPressed += n => { if (!Paused) ui.HandleNumber(n); };
             input.DebugKeyPressed += OnDebugKey;
 
             ui.AttackChosen += () => ChooseSkill(content.basicAttack);
@@ -145,6 +149,11 @@ namespace DodgeCounter.Combat
             ui.MenuMoved += () => sfx.Play(Sfx.UiMove, 0.6f);
             ui.MenuDenied += () => sfx.Play(Sfx.UiDeny);
             ui.StartRequested += idx => { if (Phase == CombatPhase.None) { Difficulty.Apply(idx); StartRun(); } };
+            ui.CampRequested += () => { if (Phase == CombatPhase.None) LeaveRun(); };
+            ui.TrainingRequested += () => { if (Phase == CombatPhase.None) StartTraining(); };
+            ui.PauseRequested += Pause;
+            ui.ResumeRequested += Resume;
+            ui.LeaveRequested += LeaveFight;
             ui.CycleIndicatorsRequested += () => Difficulty.CycleIndicators();
             ui.PrimaryResultAction += () => { var a = resultPrimary; ClearResult(); a?.Invoke(); };
             ui.SecondaryResultAction += () => { var a = resultSecondary; ClearResult(); a?.Invoke(); };
@@ -167,6 +176,7 @@ namespace DodgeCounter.Combat
             fsm.Define(CombatPhase.EnemyDefeated, EnterEnemyDefeated, null, null);
             fsm.Define(CombatPhase.Victory, EnterVictory, null, null);
             fsm.Define(CombatPhase.Defeat, EnterDefeat, null, null);
+            fsm.Define(CombatPhase.Training, EnterTraining, TickEnemyCombo, ExitTraining);
         }
 
         private void UpdateMusic(CombatPhase phase)
@@ -180,7 +190,8 @@ namespace DodgeCounter.Combat
                 case CombatPhase.EnemyCombo: music.SetMood(MusicManager.Mood.EnemyTurn); break;
                 case CombatPhase.ComboComplete:
                 case CombatPhase.PlayerCommand:
-                case CombatPhase.PlayerAction: music.SetMood(MusicManager.Mood.PlayerTurn); break;
+                case CombatPhase.PlayerAction:
+                case CombatPhase.Training: music.SetMood(MusicManager.Mood.PlayerTurn); break;
                 default: music.SetMood(MusicManager.Mood.Quiet); break;
             }
             float tier = enemy == null ? 0f : enemy.Data.tier == EnemyTier.Boss ? 0.4f : enemy.Data.tier == EnemyTier.Elite ? 0.2f : 0f;
@@ -189,7 +200,9 @@ namespace DodgeCounter.Combat
 
         private void Update()
         {
-            fsm.Tick(Time.deltaTime);
+            ui.SetPauseButton(CanPause && !Paused);
+            if (Paused) TickPause();
+            else fsm.Tick(Time.deltaTime);
         }
 
         // =====================================================================
@@ -198,6 +211,7 @@ namespace DodgeCounter.Combat
 
         public void ShowTitle()
         {
+            Unpause();
             ResetTransient();
             if (enemy != null) { Destroy(enemy.gameObject); enemy = null; }
             fsm.ChangeState(CombatPhase.None);
@@ -206,17 +220,40 @@ namespace DodgeCounter.Combat
             ui.ShowStartScreen(Difficulty.Index, Difficulty.PresetName, Difficulty.Indicators);
         }
 
+        /// <summary>Gives the title and result screens a way back to camp. Without it they lead to the title screen.</summary>
+        public void SetCampExit(Action exit)
+        {
+            campExit = exit;
+            ui.SetCampButtonVisible(exit != null);
+        }
+
+        private string ExitLabel => campExit != null ? "Back to Camp" : "Title Screen";
+
+        /// <summary>Ends the run: back to camp, or to the title screen when combat runs alone.</summary>
+        public void LeaveRun()
+        {
+            ShowTitle();
+            campExit?.Invoke();
+        }
+
         /// <summary>Character stats and equipped skills. Takes effect when the next run starts.</summary>
         public void SetLoadout(PlayerLoadout value) => pendingLoadout = value ?? new PlayerLoadout();
 
+        /// <summary>The enemies of the next run. Null or empty = all of them.</summary>
+        public void SetEncounters(IReadOnlyList<EnemyData> enemies, float hpScale = 1f, float damageScale = 1f)
+        {
+            encounters = enemies != null && enemies.Count > 0 ? enemies : content.encounters;
+            enemyHpScale = hpScale;
+            enemyDamageScale = damageScale;
+        }
+
+        /// <summary>Extra line on the victory screen, such as a stage reward. Cleared when a run starts.</summary>
+        public string VictoryNote { get; set; } = "";
+
         public void StartRun()
         {
-            if (pendingLoadout != null)
-            {
-                loadout = pendingLoadout;
-                pendingLoadout = null;
-                skills = new SkillSystem(settings, content.basicAttack, loadout.skills ?? content.skills, loadout.damageMultiplier);
-            }
+            VictoryNote = "";
+            ApplyPendingLoadout();
             ui.HideStartScreen();
             Stats = new RunStats();
             History.Clear();
@@ -224,6 +261,14 @@ namespace DodgeCounter.Combat
             encounterIndex = 0;
             ResetPlayerFull();
             fsm.ChangeState(CombatPhase.Intro);
+        }
+
+        private void ApplyPendingLoadout()
+        {
+            if (pendingLoadout == null) return;
+            loadout = pendingLoadout;
+            pendingLoadout = null;
+            skills = new SkillSystem(settings, content.basicAttack, loadout.skills ?? content.skills, loadout.damageMultiplier, loadout.skillDamageMultiplier);
         }
 
         public void RetryEncounter()
@@ -243,7 +288,7 @@ namespace DodgeCounter.Combat
         private void ResetPlayerFull()
         {
             player.Health.Reset(PlayerMaxHp, PlayerMaxHp);
-            player.Energy.Reset(PlayerMaxEnergy, settings.startingEnergy);
+            player.Energy.Reset(PlayerMaxEnergy, settings.startingEnergy + loadout.bonusEnergy);
             inventory.Refill();
             player.Statuses.Clear();
             streak = 0;
@@ -276,26 +321,28 @@ namespace DodgeCounter.Combat
         private void EnterIntro()
         {
             ResetTransient();
-            var data = content.encounters[Mathf.Clamp(encounterIndex, 0, content.encounters.Count - 1)];
+            var data = encounters[Mathf.Clamp(encounterIndex, 0, encounters.Count - 1)];
             SpawnEnemy(data);
             ui.ShowDodgeControls(true);
             ui.SetDodgeInteractable(false);
             ui.SetComboPips(0);
             ui.SetCounterInfo(data.description);
             string tier = data.tier == EnemyTier.Boss ? "BOSS" : data.tier == EnemyTier.Elite ? "ELITE" : "";
-            ui.ShowBanner((tier.Length > 0 ? tier + "  -  " : "") + data.enemyName + "\n<size=40>Encounter " + (encounterIndex + 1) + " / " + content.encounters.Count + "</size>",
+            ui.ShowBanner((tier.Length > 0 ? tier + "  -  " : "") + data.enemyName + "\n<size=40>Encounter " + (encounterIndex + 1) + " / " + encounters.Count + "</size>",
                 1.6f, data.tier == EnemyTier.Boss ? new Color(1f, 0.4f, 0.35f) : new Color(1f, 0.92f, 0.75f));
             sfx.Play(Sfx.TurnStart);
         }
 
-        private void SpawnEnemy(EnemyData data)
+        private void SpawnEnemy(EnemyData data) => SpawnEnemy(data, enemyHpScale);
+
+        private void SpawnEnemy(EnemyData data, float hpScale)
         {
             if (enemy != null) Destroy(enemy.gameObject);
             var go = new GameObject("Enemy_" + data.enemyName);
             go.transform.SetParent(world, false);
             go.transform.localPosition = new Vector3(0f, -0.75f, 0f);
             enemy = go.AddComponent<EnemyController>();
-            enemy.Init(data, Difficulty.Current);
+            enemy.Init(data, Difficulty.Current, hpScale);
             enemy.Health.Changed += (cur, max, d) => ui.SetEnemyHp(cur, max);
             enemy.Stagger.Changed += (cur, max, d) => ui.SetEnemyStagger(cur, max);
             enemy.Statuses.Changed += RefreshEnemyStatus;
@@ -332,7 +379,7 @@ namespace DodgeCounter.Combat
                 comboLabel = ai.LastComboName;
             }
             var specs = EnemyAttackController.BuildSpecs(attacks, Difficulty.Current, enemy.Data, enemy.CurrentPhase,
-                (float)enemy.Statuses.ReductionMultiplier(StatusKind.Weaken));
+                enemyDamageScale * (float)enemy.Statuses.ReductionMultiplier(StatusKind.Weaken));
             ui.SetComboPips(specs.Count);
             ui.SetCounterInfo("<color=#BBBBBB>" + comboLabel + "</color>");
             indicator.Mode = Difficulty.Indicators;
@@ -343,7 +390,7 @@ namespace DodgeCounter.Combat
         {
             Runner.Windows = CurrentWindows(); // live-tunable from the debug panel
             Runner.Tick(dt);
-            if (Phase != CombatPhase.EnemyCombo) return;
+            if (Phase != CombatPhase.EnemyCombo && Phase != CombatPhase.Training) return;
             if (Runner.IsRunning && Runner.CurrentStage == ComboRunner.Stage.Active)
             {
                 enemy.SampleAttack(Runner.Time);
@@ -351,8 +398,8 @@ namespace DodgeCounter.Combat
             }
         }
 
-        /// <summary>Difficulty windows, tightened while the player is dazed.</summary>
-        private DodgeWindows CurrentWindows() => Difficulty.Windows.Scaled(player.Statuses.ReductionMultiplier(StatusKind.Daze));
+        /// <summary>Difficulty windows, widened by the loadout and tightened while the player is dazed.</summary>
+        private DodgeWindows CurrentWindows() => (Phase == CombatPhase.Training ? TrainingDifficulty.ToWindows() : Difficulty.Windows).Scaled(player.Statuses.ReductionMultiplier(StatusKind.Daze) * loadout.dodgeWindowMultiplier);
 
         private void ExitEnemyCombo()
         {
@@ -366,7 +413,7 @@ namespace DodgeCounter.Combat
             TickPoison();
             player.Statuses.EndTurn();
             enemy.Statuses.EndTurn(StatusKind.Weaken);
-            bonus = CounterBonusCalculator.Compute(Runner.Summary, settings.ToCounterConfig());
+            bonus = loadout.Counter(CounterBonusCalculator.Compute(Runner.Summary, settings.ToCounterConfig()));
             if (bonus.BonusEnergy > 0) player.Energy.Add(bonus.BonusEnergy);
             ui.ShowDodgeControls(false);
             ui.ShowBanner("YOUR TURN", 1.0f, new Color(1f, 0.85f, 0.4f));
@@ -494,6 +541,7 @@ namespace DodgeCounter.Combat
 
         public void ChooseSkill(SkillData skill)
         {
+            if (Phase == CombatPhase.Training) { ChooseTrainingSkill(skill); return; }
             if (Phase != CombatPhase.PlayerCommand || skill == null) return;
             if (!skills.CanUse(skill, player.Energy)) { sfx.Play(Sfx.UiDeny); return; }
             pendingSkill = skill;
@@ -504,6 +552,7 @@ namespace DodgeCounter.Combat
 
         public void ChooseItem(ItemData item)
         {
+            if (Phase == CombatPhase.Training) { sfx.Play(Sfx.UiDeny); return; } // the lesson is to strike back
             if (Phase != CombatPhase.PlayerCommand || item == null) return;
             if (!inventory.CanUse(item, player.Health, player.Energy, player.Statuses)) { sfx.Play(Sfx.UiDeny); return; }
             pendingItem = item;
@@ -544,7 +593,7 @@ namespace DodgeCounter.Combat
                 ui.ShowFeedback(title, empowered ? new Color(1f, 0.82f, 0.25f) : new Color(0.9f, 0.9f, 0.95f), empowered ? 1.0f : 0.75f, 0.8f);
                 sfx.Play(skill.impactTier == ImpactTier.Heavy ? Sfx.HeavySwing : Sfx.Whoosh, 0.8f);
                 yield return player.PerformSkill(skill, i => ApplyHit(skill, i));
-                if (skill.energyGain > 0) player.Energy.Add(skill.energyGain);
+                if (skill.energyGain > 0) player.Energy.Add(loadout.EnergyGain(skill.energyGain));
             }
 
             bonus = CounterBonus.None;
@@ -617,7 +666,7 @@ namespace DodgeCounter.Combat
             if (enemy.Health.IsDead) { KnockOut(); return; }
             if (hitIndex == Mathf.Max(1, skill.hits) - 1 && skill.applies != StatusKind.None)
             {
-                enemy.Statuses.Apply(skill.applies, skill.statusTurns, skill.statusPower);
+                enemy.Statuses.Apply(skill.applies, skill.statusTurns, skills.StatusPower(skill));
                 fx.Ring(hp, StatusColor(skill.applies), 0.5f, 3f, 0.35f);
                 fx.DamageNumber(hp + Vector3.up * 1.6f, skill.applies.ToString().ToUpperInvariant(), StatusColor(skill.applies), 0.7f);
             }
@@ -629,17 +678,17 @@ namespace DodgeCounter.Combat
             ui.HideCommandMenu();
             ui.SetEnemyStatus("DEFEATED");
             ui.ShowBanner(enemy.Data.enemyName + "\n<size=48>DEFEATED</size>", 1.6f, new Color(1f, 0.85f, 0.4f));
-            bool more = encounterIndex + 1 < content.encounters.Count;
+            bool more = encounterIndex + 1 < encounters.Count;
             if (!more)
             {
                 fsm.ChangeState(CombatFlow.AfterEnemyDefeated(false));
                 return;
             }
-            var next = content.encounters[encounterIndex + 1];
+            var next = encounters[encounterIndex + 1];
             StartCoroutine(After(1.8f, () => ShowResult("CLEARED", new Color(1f, 0.85f, 0.4f),
                 "Next: <b>" + next.enemyName + "</b>" + (next.tier != EnemyTier.Normal ? "  (" + next.tier + ")" : "") + "\n" + next.description +
                 "\n\nYou recover " + Mathf.RoundToInt(content.healBetweenEncounters * 100) + "% HP.",
-                "Continue", NextEncounter, null, null)));
+                "Continue", NextEncounter, campExit != null ? ExitLabel : null, LeaveRun)));
         }
 
         private void EnterVictory()
@@ -647,8 +696,8 @@ namespace DodgeCounter.Combat
             ui.ShowDodgeControls(false);
             player.PlayVictory();
             sfx.Play(Sfx.Victory);
-            StartCoroutine(After(1.4f, () => ShowResult("VICTORY", new Color(1f, 0.85f, 0.35f), StatsText(),
-                "Play Again", StartRun, "Title Screen", ShowTitle)));
+            StartCoroutine(After(1.4f, () => ShowResult("VICTORY", new Color(1f, 0.85f, 0.35f), (VictoryNote.Length > 0 ? "<color=#FFD24A>" + VictoryNote + "</color>\n\n" : "") + StatsText(),
+                "Play Again", StartRun, ExitLabel, LeaveRun)));
         }
 
         private void EnterDefeat()
@@ -663,12 +712,12 @@ namespace DodgeCounter.Combat
             sfx.Play(Sfx.Defeat);
             fx.SlowMotion(0.3f, 0.8f);
             StartCoroutine(After(1.6f, () => ShowResult("DEFEATED", new Color(0.9f, 0.25f, 0.2f), StatsText(),
-                "Retry Encounter", RetryEncounter, "Title Screen", ShowTitle)));
+                "Retry Encounter", RetryEncounter, ExitLabel, LeaveRun)));
         }
 
         private string StatsText()
         {
-            return "Enemies defeated: " + Stats.enemiesDefeated + " / " + content.encounters.Count +
+            return "Enemies defeated: " + Stats.enemiesDefeated + " / " + encounters.Count +
                    "\nPerfect dodges: " + Stats.perfects + "    Dodges: " + Stats.normals +
                    "\nParries: " + Stats.parries + "    Feints read: " + Stats.feintsRead + "    Hits taken: " + Stats.failures +
                    "\nBest streak: " + Stats.bestStreak +
@@ -693,7 +742,7 @@ namespace DodgeCounter.Combat
         private IEnumerator After(float seconds, Action action)
         {
             float t = 0f;
-            while (t < seconds) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < seconds) { if (!Paused) t += Time.unscaledDeltaTime; yield return null; }
             action();
         }
 
@@ -743,7 +792,7 @@ namespace DodgeCounter.Combat
                 {
                     case DodgeResult.Parry:
                         Stats.parries++;
-                        player.Energy.Add(settings.parryEnergy);
+                        player.Energy.Add(loadout.EnergyGain(settings.parryEnergy));
                         // Contact point: between the fighters, on the side the fist came from.
                         Vector3 contact = Vector3.Lerp(player.HitPoint, enemy.HitPoint, 0.45f) + Vector3.right * (eval.Input == DodgeDirection.Left ? -0.7f : 0.7f);
                         fx.DirectionalImpact(settings.parry, contact, new Vector2(eval.Input == DodgeDirection.Left ? -0.7f : 0.7f, 1f), new Color(1f, 0.85f, 0.45f));
@@ -753,26 +802,26 @@ namespace DodgeCounter.Combat
                         sfx.Play(Sfx.PunchBody, 0.8f);
                         sfx.Play(Sfx.ImpactCrack, 0.6f);
                         ui.ShowFeedback("PARRY!" + streakLabel, new Color(1f, 0.6f, 0.15f), 1.2f, 0.9f);
-                        fx.DamageNumber(player.HitPoint + Vector3.up * 1.2f, "+" + settings.parryEnergy + " EP", new Color(0.55f, 0.9f, 1f), 0.7f);
+                        fx.DamageNumber(player.HitPoint + Vector3.up * 1.2f, "+" + loadout.EnergyGain(settings.parryEnergy) + " EP", new Color(0.55f, 0.9f, 1f), 0.7f);
                         break;
                     case DodgeResult.Perfect:
                         Stats.perfects++;
-                        player.Energy.Add(settings.perfectDodgeEnergy);
+                        player.Energy.Add(loadout.EnergyGain(settings.perfectDodgeEnergy));
                         fx.PerfectDodge(player.HitPoint, player.Rig);
                         sfx.Play(Sfx.PerfectChime, 1f, 0.01f, climb);
                         ui.ShowFeedback("PERFECT DODGE" + streakLabel, new Color(1f, 0.85f, 0.3f), 1.1f, 0.9f);
-                        fx.DamageNumber(player.HitPoint + Vector3.up * 1.2f, "+" + settings.perfectDodgeEnergy + " EP", new Color(0.55f, 0.9f, 1f), 0.65f);
+                        fx.DamageNumber(player.HitPoint + Vector3.up * 1.2f, "+" + loadout.EnergyGain(settings.perfectDodgeEnergy) + " EP", new Color(0.55f, 0.9f, 1f), 0.65f);
                         int room = enemy.Stagger.Max - 1 - enemy.Stagger.Current; // a dodge never Breaks mid-combo
                         if (room > 0) enemy.Stagger.AddStagger(Mathf.Min(room, settings.perfectDodgeStagger));
                         break;
                     case DodgeResult.Normal:
                         Stats.normals++;
-                        player.Energy.Add(settings.normalDodgeEnergy);
+                        player.Energy.Add(loadout.EnergyGain(settings.normalDodgeEnergy));
                         ui.ShowFeedback("DODGE" + streakLabel, new Color(0.9f, 0.95f, 1f), 0.85f, 0.6f);
                         break;
                     case DodgeResult.FeintRead:
                         Stats.feintsRead++;
-                        player.Energy.Add(settings.feintReadEnergy);
+                        player.Energy.Add(loadout.EnergyGain(settings.feintReadEnergy));
                         ui.ShowFeedback("READ IT!" + streakLabel, new Color(0.55f, 0.85f, 1f), 1f, 0.8f);
                         fx.Ring(player.HitPoint, new Color(0.55f, 0.85f, 1f), 0.5f, 2.2f, 0.3f);
                         break;
@@ -814,6 +863,7 @@ namespace DodgeCounter.Combat
 
         private void OnComboFinished(ComboSummary summary)
         {
+            if (Phase == CombatPhase.Training) return; // the lesson decides what comes next
             fsm.ChangeState(CombatFlow.AfterCombo(player.Health.IsDead));
         }
 
@@ -833,7 +883,8 @@ namespace DodgeCounter.Combat
 
         private void OnDirection(InputAction4 dir)
         {
-            if (Phase == CombatPhase.EnemyCombo)
+            if (Paused) return;
+            if (Phase == CombatPhase.EnemyCombo || (Phase == CombatPhase.Training && Runner.IsRunning))
             {
                 TryDodge(PlayerInputHandler.ToDodge(dir));
                 return;
@@ -843,7 +894,7 @@ namespace DodgeCounter.Combat
 
         private void OnDodgeButton(DodgeDirection dir)
         {
-            if (Phase == CombatPhase.EnemyCombo) TryDodge(dir);
+            if (!Paused && (Phase == CombatPhase.EnemyCombo || Phase == CombatPhase.Training)) TryDodge(dir);
         }
 
         private void TryDodge(DodgeDirection dir)

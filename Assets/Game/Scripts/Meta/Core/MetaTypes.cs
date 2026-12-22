@@ -92,8 +92,17 @@ namespace DodgeCounter.Meta
         public List<ItemDefinition> items = new List<ItemDefinition>();
         public List<QuestDefinition> quests = new List<QuestDefinition>();
         public List<NarrativeBeat> narrative = new List<NarrativeBeat>();
+        public List<StageDefinition> stages = new List<StageDefinition>();
+        /// <summary>Ids of story beats and stages along the road.</summary>
+        public List<string> mapOrder = new List<string>();
+        public List<CosmeticDefinition> cosmetics = new List<CosmeticDefinition>();
+        public List<RankRewardDefinition> rankRewards = new List<RankRewardDefinition>();
+        /// <summary>With fewer players a rank is no achievement.</summary>
+        public int rankRewardMinPlayers = 3;
 
         public int combatUnlockLevel = 3;
+        /// <summary>Replayed fights that pay each day, so levels come from moving, not from grinding.</summary>
+        public int dailyRewardedFights = 3;
         public int maxLevel = 100;
         public int skillSlots = 4;
         public int statPointsPerLevel = 3;
@@ -104,6 +113,8 @@ namespace DodgeCounter.Meta
         public ClassDefinition Class(string id) => classes.Find(c => c.id == id);
         public ItemDefinition Item(string id) => items.Find(i => i.id == id);
         public QuestDefinition Quest(string id) => quests.Find(q => q.id == id);
+        public StageDefinition Stage(string id) => stages.Find(s => s.id == id);
+        public CosmeticDefinition Cosmetic(string id) => cosmetics.Find(c => c.id == id);
     }
 
     // ---------------- Save data ----------------
@@ -119,6 +130,8 @@ namespace DodgeCounter.Meta
         /// <summary>Estimate for motivation only, not a medical measurement.</summary>
         public double calories;
         public int battlesWon;
+        /// <summary>Fights that paid EXP and coins. A stage's first clear does not count.</summary>
+        public int rewardedFights;
         public int questsClaimed;
     }
 
@@ -141,7 +154,7 @@ namespace DodgeCounter.Meta
     public class PlayerProfile
     {
         public int version = 1;
-        /// <summary>Random id for the leaderboard. Not tied to a name, phone or email.</summary>
+        /// <summary>Random id of this save. Not tied to a name, phone or email.</summary>
         public string playerId = "";
         public string characterName = "";
         public string classId = "";
@@ -160,8 +173,15 @@ namespace DodgeCounter.Meta
         /// <summary>At most one item per EquipSlot.</summary>
         public List<string> equippedItems = new List<string>();
 
+        public BodyData body = new BodyData();
+        /// <summary>First launch on a phone with step history (local DateTime ticks).</summary>
+        public long trackingSinceTicks;
+        public ActiveRun activeRun = new ActiveRun();
+
         public int seasonStartDay;
         public List<DayRecord> days = new List<DayRecord>();
+        /// <summary>Finished runs, oldest first.</summary>
+        public List<RunRecord> runs = new List<RunRecord>();
         public List<QuestClaim> claims = new List<QuestClaim>();
         public int streakCount;
         public int streakLastDay = -1;
@@ -169,6 +189,14 @@ namespace DodgeCounter.Meta
 
         public List<string> unlockedBeats = new List<string>();
         public List<string> defeatedBosses = new List<string>();
+        public List<string> clearedStages = new List<string>();
+        /// <summary>The fight training was finished or skipped.</summary>
+        public bool trainingDone;
+        public string titleId = "";
+        public string bannerId = "";
+        public List<QuestClaim> rankClaims = new List<QuestClaim>();
+        /// <summary>The account this save sends scores for. Another account cannot take them over.</summary>
+        public string accountId = "";
 
         public bool HasCharacter => !string.IsNullOrEmpty(classId);
     }

@@ -33,6 +33,9 @@ namespace DodgeCounter.UI
         public event Action<SkillData> SkillChosen;
         public event Action<ItemData> ItemChosen;
         public event Action<int> StartRequested;               // difficulty index
+        public event Action CampRequested;
+        public event Action TrainingRequested;
+        public event Action PauseRequested, ResumeRequested, LeaveRequested;
         public event Action CycleIndicatorsRequested;
         public event Action PrimaryResultAction;
         public event Action SecondaryResultAction;
@@ -70,6 +73,7 @@ namespace DodgeCounter.UI
         private int startDifficulty;
         private int startFocusRow;
         private PressButton startIndicatorButton, startButton;
+        private RectTransform campButton;
         private Func<int, string> difficultyName;
 
         public bool StartScreenOpen => startOverlay != null && startOverlay.gameObject.activeSelf;
@@ -102,6 +106,8 @@ namespace DodgeCounter.UI
             BuildBottom(input);
             BuildStartOverlay();
             BuildResultOverlay();
+            BuildLesson();
+            BuildPause();
 
             FlashImage = UIFactory.Image("ScreenFlash", canvasGo.transform, new Color(1, 1, 1, 0));
             FlashImage.enabled = false;
@@ -222,6 +228,12 @@ namespace DodgeCounter.UI
 
             var startRt = UIFactory.Rect("Start", startOverlay, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-260, -380), new Vector2(260, -230));
             startButton = UIFactory.Button("StartButton", startRt, "START", 64, () => StartRequested?.Invoke(startDifficulty));
+
+            campButton = UIFactory.Rect("Camp", startOverlay, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-480, -500), new Vector2(-10, -405));
+            UIFactory.Button("CampButton", campButton, "Back to Camp", 38, () => CampRequested?.Invoke());
+            campButton.gameObject.SetActive(false);
+            var trainingRt = UIFactory.Rect("Training", startOverlay, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(10, -500), new Vector2(480, -405));
+            UIFactory.Button("TrainingButton", trainingRt, "How to Fight", 38, () => TrainingRequested?.Invoke());
 
             var help = UIFactory.Text("Help", startOverlay,
                 "ENEMY TURN:  A = dodge left   D = dodge right   S = backstep\n" +
@@ -386,6 +398,7 @@ namespace DodgeCounter.UI
 
         private void Update()
         {
+            if (PauseOpen) return; // banners and callouts wait too
             float dt = Time.unscaledDeltaTime;
             if (banner.transform.parent.gameObject.activeSelf)
             {
@@ -488,7 +501,7 @@ namespace DodgeCounter.UI
             var rt = UIFactory.Rect("Back", commandButtons, new Vector2(0, 0), new Vector2(1, 0), new Vector2(14, 10), new Vector2(-14, 80));
             var b = UIFactory.Button("BackButton", rt, "Back  <size=26>[Esc]</size>", 36, () => GoBack());
             menuButtons.Add(b);
-            menuActions.Add(GoBack);
+            menuActions.Add(() => GoBack());
             menuDescriptions.Add("Return to the command menu.");
             while (menuButtons.Count % menuCols != 0) { menuButtons.Add(null); menuActions.Add(null); menuDescriptions.Add(""); }
         }
@@ -570,10 +583,12 @@ namespace DodgeCounter.UI
             SetFocus(idx);
         }
 
-        private void GoBack()
+        private bool GoBack()
         {
             if (mode == MenuMode.Skills) OpenMain(2);
             else if (mode == MenuMode.Items) OpenMain(0);
+            else return false;
+            return true;
         }
 
         // ---- Keyboard routing (called by CombatManager during the player phase / overlays) ----
@@ -601,6 +616,7 @@ namespace DodgeCounter.UI
                 return true;
             }
             if (ResultScreenOpen) { resultPrimary.Pulse(); PrimaryResultAction?.Invoke(); return true; }
+            if (LessonOpen) { lessonAction?.Invoke(); return true; }
             if (!MenuOpen || menuFocus >= menuActions.Count || menuActions[menuFocus] == null) return false;
             menuActions[menuFocus]();
             return true;
@@ -608,10 +624,9 @@ namespace DodgeCounter.UI
 
         public bool HandleBack()
         {
+            if (StartScreenOpen && campButton.gameObject.activeSelf) { CampRequested?.Invoke(); return true; }
             if (ResultScreenOpen && resultSecondary.transform.parent.gameObject.activeSelf) { SecondaryResultAction?.Invoke(); return true; }
-            if (!MenuOpen) return false;
-            GoBack();
-            return true;
+            return MenuOpen && GoBack();
         }
 
         public bool HandleNumber(int n)
@@ -639,6 +654,8 @@ namespace DodgeCounter.UI
             SetIndicatorLabel(indicators);
             RefreshStart();
         }
+
+        public void SetCampButtonVisible(bool value) => campButton.gameObject.SetActive(value);
 
         public void HideStartScreen() => startOverlay.gameObject.SetActive(false);
 
@@ -697,5 +714,102 @@ namespace DodgeCounter.UI
         }
 
         public void HideResult() => resultOverlay.gameObject.SetActive(false);
+
+        // ---- Training card ----
+
+        private RectTransform lessonOverlay;
+        private Text lessonStep, lessonTitle, lessonBody;
+        private PressButton lessonButton;
+        private Action lessonAction;
+
+        public bool LessonOpen => lessonOverlay.gameObject.activeSelf;
+
+        private void BuildLesson()
+        {
+            lessonOverlay = UIFactory.Stretch("LessonOverlay", safeRoot);
+            UIFactory.Image("Dim", lessonOverlay, new Color(0, 0, 0, 0.6f), raycast: true);
+            var card = UIFactory.Rect("Card", lessonOverlay, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(50, -330), new Vector2(-50, 330));
+            UIFactory.Image("Back", card, new Color(0.05f, 0.05f, 0.06f, 0.96f));
+            lessonStep = UIFactory.Text("Step", card, "", 30, new Color(0.85f, 0.7f, 0.45f));
+            Place(lessonStep.rectTransform, 1, 1, -90, -30, 40, -40);
+            lessonTitle = UIFactory.Text("Title", card, "", 68, new Color(0.96f, 0.92f, 0.85f));
+            lessonTitle.fontStyle = FontStyle.Bold;
+            Place(lessonTitle.rectTransform, 1, 1, -190, -90, 40, -40);
+            lessonBody = UIFactory.Text("Body", card, "", 38, new Color(0.88f, 0.86f, 0.8f));
+            Place(lessonBody.rectTransform, 0, 1, 190, -200, 50, -50);
+            var rt = UIFactory.Rect("Go", card, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-260, 40), new Vector2(260, 165));
+            lessonButton = UIFactory.Button("LessonButton", rt, "", 50, () => lessonAction?.Invoke());
+            lessonButton.SetFocused(true);
+            lessonOverlay.gameObject.SetActive(false);
+        }
+
+        public void ShowLesson(string step, string title, string body, string button, Action onButton)
+        {
+            lessonStep.text = step;
+            lessonTitle.text = title;
+            lessonBody.text = body;
+            lessonButton.Label.text = button;
+            lessonAction = onButton;
+            lessonOverlay.gameObject.SetActive(true);
+        }
+
+        public void HideLesson() => lessonOverlay.gameObject.SetActive(false);
+
+        // ---- Pause ----
+
+        private RectTransform pauseButton, pauseOverlay, pauseMenu;
+        private Text pauseNote, pauseCount;
+        private Image pauseDim;
+        private PressButton leaveButton;
+
+        public bool PauseOpen => pauseOverlay.gameObject.activeSelf;
+
+        private void BuildPause()
+        {
+            pauseButton = UIFactory.Rect("PauseHolder", safeRoot, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-150, -440), new Vector2(-40, -330));
+            UIFactory.Button("PauseButton", pauseButton, "II", 48, () => PauseRequested?.Invoke());
+            pauseButton.gameObject.SetActive(false);
+
+            pauseOverlay = UIFactory.Stretch("PauseOverlay", safeRoot);
+            pauseDim = UIFactory.Image("Dim", pauseOverlay, new Color(0, 0, 0, 0.72f), raycast: true);
+            pauseCount = UIFactory.Text("Count", pauseOverlay, "", 260, new Color(1f, 0.85f, 0.4f));
+            pauseCount.fontStyle = FontStyle.Bold;
+            pauseMenu = UIFactory.Stretch("Menu", pauseOverlay);
+            var title = UIFactory.Text("Title", pauseMenu, "PAUSED", 110, new Color(0.96f, 0.92f, 0.85f));
+            title.fontStyle = FontStyle.Bold;
+            Place(title.rectTransform, 0.5f, 0.5f, 200, 350, 40, -40);
+            var resume = UIFactory.Rect("Resume", pauseMenu, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-280, 20), new Vector2(280, 160));
+            UIFactory.Button("ResumeButton", resume, "Resume", 56, () => ResumeRequested?.Invoke()).SetFocused(true);
+            var leave = UIFactory.Rect("Leave", pauseMenu, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-280, -140), new Vector2(280, -20));
+            leaveButton = UIFactory.Button("LeaveButton", leave, "", 42, () => LeaveRequested?.Invoke());
+            pauseNote = UIFactory.Text("Note", pauseMenu, "", 32, new Color(0.8f, 0.78f, 0.72f));
+            Place(pauseNote.rectTransform, 0.5f, 0.5f, -290, -170, 60, -60);
+            pauseOverlay.gameObject.SetActive(false);
+        }
+
+        public void SetPauseButton(bool visible)
+        {
+            if (pauseButton.gameObject.activeSelf != visible) pauseButton.gameObject.SetActive(visible);
+        }
+
+        public void ShowPause(string leaveLabel, string note)
+        {
+            leaveButton.Label.text = leaveLabel;
+            pauseNote.text = note;
+            pauseCount.text = "";
+            pauseDim.color = new Color(0, 0, 0, LessonOpen ? 0.95f : 0.72f);
+            pauseMenu.gameObject.SetActive(true);
+            pauseOverlay.gameObject.SetActive(true);
+        }
+
+        /// <summary>The fight is visible again but still frozen: time to find the buttons.</summary>
+        public void ShowPauseCount(int count)
+        {
+            pauseMenu.gameObject.SetActive(false);
+            pauseDim.color = new Color(0, 0, 0, 0.2f);
+            pauseCount.text = count.ToString();
+        }
+
+        public void HidePause() => pauseOverlay.gameObject.SetActive(false);
     }
 }

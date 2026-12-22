@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: Skill_RendingSlash
   m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.SkillData
   skillName: Rending Slash
-  description: 'Two deep cuts. Bleed: 9 damage before each of the next 3 enemy turns.'
-  energyCost: 30
+  description: 'Two deep cuts. Bleed: 12 or more damage before each of the next 3 enemy turns.'
+  energyCost: 45
   energyGain: 0
   hits: 2
-  damagePerHit: 9
+  damagePerHit: 10
   staggerPerHit: 5
   counterChanceMultiplier: 1
   applies: 3
   statusTurns: 3
-  statusPower: 9
+  statusPower: 12
   hitTimes:
   - 0.35
   - 0.62

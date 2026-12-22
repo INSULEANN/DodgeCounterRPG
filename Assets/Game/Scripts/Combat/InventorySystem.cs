@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DodgeCounter.Core;
 using DodgeCounter.Data;
+using UnityEngine;
 
 namespace DodgeCounter.Combat
 {
@@ -43,7 +44,7 @@ namespace DodgeCounter.Combat
             if (!CanUse(item, hp, energy, statuses)) return 0;
             counts[item]--;
             if (item.kind == ItemKind.Cleanse) statuses?.Clear();
-            int restored = item.kind == ItemKind.Energy ? energy.Add(item.amount) : hp.Heal(item.amount);
+            int restored = item.kind == ItemKind.Energy ? energy.Add(item.amount) : hp.Heal(Mathf.RoundToInt(hp.Max * item.amount / 100f));
             Changed?.Invoke();
             return restored;
         }

@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.SkillData
   skillName: Heavy Strike
   description: A two-handed blow. High damage, strong impact.
-  energyCost: 30
+  energyCost: 50
   energyGain: 0
   hits: 1
-  damagePerHit: 34
+  damagePerHit: 38
   staggerPerHit: 20
   counterChanceMultiplier: 1
   hitTimes:

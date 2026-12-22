@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.SkillData
   skillName: Quick Combo
   description: Four rapid slashes.
-  energyCost: 25
+  energyCost: 45
   energyGain: 0
   hits: 4
   damagePerHit: 8
-  staggerPerHit: 4
+  staggerPerHit: 5
   counterChanceMultiplier: 1
   hitTimes:
   - 0.25

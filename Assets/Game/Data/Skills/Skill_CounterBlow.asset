@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: Skill_CounterBlow
   m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.SkillData
   skillName: Counter Blow
-  description: Punishes an overextended foe. x2.5 damage after a Perfect Dodge on the final attack.
-  energyCost: 20
+  description: Punishes an overextended foe. x2 damage after a Perfect Dodge on the final attack.
+  energyCost: 35
   energyGain: 0
   hits: 1
   damagePerHit: 18
   staggerPerHit: 12
-  counterChanceMultiplier: 2.5
+  counterChanceMultiplier: 2
   hitTimes:
   - 0.3
   actionDuration: 0.85

@@ -259,6 +259,7 @@ namespace DodgeCounter.UI
             var rt = (RectTransform)transform;
             Rect safe = Screen.safeArea;
             Rect view = viewCamera != null ? viewCamera.pixelRect : new Rect(0, 0, Screen.width, Screen.height);
+            if (viewCamera != null && viewCamera.targetTexture != null) safe = view; // a screenshot, not the device screen
             if (safe == lastSafe && view == lastPixel) return;
             lastSafe = safe;
             lastPixel = view;
