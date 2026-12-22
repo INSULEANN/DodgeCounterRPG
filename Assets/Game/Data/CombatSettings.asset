@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 890f260e141741648b09d819d74a1cee, type: 3}
+  m_Name: CombatSettings
+  m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.CombatSettings
+  maxEnergy: 100
+  startingEnergy: 30
+  perfectDodgeEnergy: 18
+  normalDodgeEnergy: 8
+  feintReadEnergy: 10
+  parryEnergy: 25
+  perfectDodgeStagger: 6
+  damageBonusPerPerfect: 0.1
+  multiPerfectBonus: 0.1
+  flawlessBonus: 0.15
+  flawlessEnergy: 15
+  maxCounterMultiplier: 2
+  riposteMultiplier: 1.5
+  brokenDamageMultiplier: 1.5
+  perfectSlowMoScale: 0.3
+  perfectSlowMoDuration: 0.35
+  shakeMultiplier: 1
+  maxShakeOffset: 0.35
+  maxShakeRotation: 2.5
+  traumaDecayPerSecond: 2.2
+  zoomPunch: 0.07
+  directionalKick: 0.28
+  normalHit:
+    hitStop: 0.07
+    shakeTrauma: 0.3
+    flashAlpha: 0.1
+    flashColor: {r: 1, g: 1, b: 1, a: 1}
+    particles: 12
+    knockback: 0.35
+    damageTextScale: 1
+  heavyHit:
+    hitStop: 0.15
+    shakeTrauma: 0.65
+    flashAlpha: 0.25
+    flashColor: {r: 1, g: 1, b: 1, a: 1}
+    particles: 26
+    knockback: 0.8
+    damageTextScale: 1.4
+  skillHit:
+    hitStop: 0.1
+    shakeTrauma: 0.45
+    flashAlpha: 0.2
+    flashColor: {r: 1, g: 0.85, b: 0.5, a: 1}
+    particles: 18
+    knockback: 0.45
+    damageTextScale: 1.25
+  perfectDodge:
+    hitStop: 0.03
+    shakeTrauma: 0.12
+    flashAlpha: 0.35
+    flashColor: {r: 0.5, g: 0.9, b: 1, a: 1}
+    particles: 16
+    knockback: 0
+    damageTextScale: 1
+  enemyCritical:
+    hitStop: 0.14
+    shakeTrauma: 0.65
+    flashAlpha: 0.35
+    flashColor: {r: 1, g: 0.2, b: 0.15, a: 1}
+    particles: 26
+    knockback: 0.8
+    damageTextScale: 1.5
+  playerHit:
+    hitStop: 0.07
+    shakeTrauma: 0.35
+    flashAlpha: 0.2
+    flashColor: {r: 1, g: 0.2, b: 0.15, a: 1}
+    particles: 12
+    knockback: 0.35
+    damageTextScale: 1.1
+  parry:
+    hitStop: 0.13
+    shakeTrauma: 0.4
+    flashAlpha: 0.3
+    flashColor: {r: 1, g: 0.9, b: 0.6, a: 1}
+    particles: 24
+    knockback: 0.4
+    damageTextScale: 1.2
+  defaultIndicatorMode: 1

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28eb660b302028a43bf5a8c706fb444f, type: 3}
+  m_Name: Difficulty_Easy
+  m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.DifficultySettings
+  displayName: Easy
+  perfectWindowMs: 160
+  normalWindowMs: 420
+  inputBufferMs: 140
+  parryWindowMs: 120
+  telegraphMultiplier: 1.3
+  attackSpeedMultiplier: 0.9
+  comboLengthBonus: 0
+  enemyDamageMultiplier: 0.7
+  enemyHpMultiplier: 0.9
+  playerMaxHp: 140

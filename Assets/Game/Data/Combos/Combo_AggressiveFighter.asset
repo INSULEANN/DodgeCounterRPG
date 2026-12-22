@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4636502fc500ff4e9b97dd09deb9ff5, type: 3}
+  m_Name: Combo_AggressiveFighter
+  m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.ComboData
+  comboName: Aggressive Fighter
+  attacks:
+  - {fileID: 11400000, guid: d53669090158afd449425884a3a222e2, type: 2}
+  - {fileID: 11400000, guid: e7adfdfdcb6f46b4c94acd94a5178398, type: 2}
+  - {fileID: 11400000, guid: 2db78b421ee0aa64584495596131429f, type: 2}
+  - {fileID: 11400000, guid: 55738450b42864c4695c16be6092295d, type: 2}
+  weight: 3
+  availableBelowHp: 1
+  minDifficultyIndex: 0

@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b27d93230dbf7e4b92010d108cb48c0, type: 3}
+  m_Name: Enemy_AshRaider
+  m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.EnemyData
+  enemyName: Ash Raider
+  tier: 1
+  description: Fast hands, low kicks. Never stops pushing.
+  maxHp: 150
+  maxStagger: 90
+  damageMultiplier: 1
+  combos:
+  - {fileID: 11400000, guid: b91aacc558aa9434db0ad417de39a460, type: 2}
+  - {fileID: 11400000, guid: dabd64ea72a6045468a262786c2b949c, type: 2}
+  - {fileID: 11400000, guid: 35e0d753fecfd7548b97e76ca181738f, type: 2}
+  - {fileID: 11400000, guid: 7c5339330c53e174bb3761cec2a9ab1e, type: 2}
+  - {fileID: 11400000, guid: 42290573c8ffdec41ae3fa3d1d92ed73, type: 2}
+  - {fileID: 11400000, guid: 2169808afbc436248bcff2138395c47a, type: 2}
+  extensionPool:
+  - {fileID: 11400000, guid: d53669090158afd449425884a3a222e2, type: 2}
+  - {fileID: 11400000, guid: e7adfdfdcb6f46b4c94acd94a5178398, type: 2}
+  - {fileID: 11400000, guid: 2db78b421ee0aa64584495596131429f, type: 2}
+  minComboLength: 3
+  maxComboLength: 5
+  phases:
+  - phaseName: BURNING RAGE
+    hpThreshold: 0.4
+    speedMultiplier: 1.06
+    damageMultiplier: 1.1
+    openingCombo: {fileID: 11400000, guid: 2169808afbc436248bcff2138395c47a, type: 2}
+    auraColor: {r: 1, g: 0.45, b: 0.1, a: 1}
+  skinColor: {r: 0.7, g: 0.55, b: 0.45, a: 1}
+  hairColor: {r: 0.55, g: 0.15, b: 0.1, a: 1}
+  coatColor: {r: 0.25, g: 0.22, b: 0.2, a: 1}
+  pantsColor: {r: 0.18, g: 0.16, b: 0.14, a: 1}
+  capeColor: {r: 0.6, g: 0.3, b: 0.08, a: 1}
+  accentColor: {r: 0.08, g: 0.08, b: 0.1, a: 1}
+  bodyScale: 1.05
+  portrait: {fileID: 0}

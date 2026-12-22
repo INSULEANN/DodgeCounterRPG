@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4636502fc500ff4e9b97dd09deb9ff5, type: 3}
+  m_Name: Combo_DoubleCross
+  m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.ComboData
+  comboName: Double Cross
+  attacks:
+  - {fileID: 11400000, guid: d535157a861d9ba44a70e2582ab769bd, type: 2}
+  - {fileID: 11400000, guid: edc922fe8fa1991408ece24ee5e64110, type: 2}
+  - {fileID: 11400000, guid: 5cc75d72f92015242889a0f38c0b1603, type: 2}
+  weight: 2
+  availableBelowHp: 0.8
+  minDifficultyIndex: 0

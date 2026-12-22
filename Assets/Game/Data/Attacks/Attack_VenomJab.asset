@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6c67d33be419cd4cb13b6e340359068, type: 3}
+  m_Name: Attack_VenomJab
+  m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.AttackData
+  attackName: Venom Jab
+  attackType: 14
+  requiredDodge: 2
+  parryDirection: 1
+  schemaVersion: 2
+  leadIn: 0.18
+  telegraphDuration: 0.55
+  impactTime: 0.55
+  recoveryDuration: 0.35
+  windowScale: 0.9
+  damage: 5
+  isHeavy: 0
+  inflicts: 1
+  inflictTurns: 3
+  inflictPower: 4
+  animationClip: {fileID: 0}
+  impactSfx: {fileID: 0}
+  telegraphSfx: {fileID: 0}
+  impactEffect: {fileID: 0}
+  difficultyRating: 3
+  designNotes: Right jab with a green glow (screen-left). Dodge RIGHT, or parry LEFT. A clean hit poisons.

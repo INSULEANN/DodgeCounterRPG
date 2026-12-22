@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4636502fc500ff4e9b97dd09deb9ff5, type: 3}
+  m_Name: Combo_BasicFighter
+  m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.ComboData
+  comboName: Basic Fighter
+  attacks:
+  - {fileID: 11400000, guid: 54bfc757600c67f42b4c8be1853b93ba, type: 2}
+  - {fileID: 11400000, guid: 9ee8d083fe7781e4a8db15c2e650eb35, type: 2}
+  - {fileID: 11400000, guid: 5ad79dd01cb1805498f97fda1e324739, type: 2}
+  weight: 3
+  availableBelowHp: 1
+  minDifficultyIndex: 0

@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b27d93230dbf7e4b92010d108cb48c0, type: 3}
+  m_Name: Enemy_TheGravewarden
+  m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.EnemyData
+  enemyName: The Gravewarden
+  tier: 2
+  description: Keeper of the forest graves. Knows every trick the others used.
+  maxHp: 260
+  maxStagger: 140
+  damageMultiplier: 1.1
+  combos:
+  - {fileID: 11400000, guid: 067182cf59d48234ea1a43e9fbe1bab0, type: 2}
+  - {fileID: 11400000, guid: 7356f164cec6cb64a878d0fbe9283f32, type: 2}
+  - {fileID: 11400000, guid: 030e76f8be034ed498560d5697c5554b, type: 2}
+  - {fileID: 11400000, guid: 985a01dffad611d4a91dc192508b1276, type: 2}
+  - {fileID: 11400000, guid: 1b874a7d79fdf36478cc6e031b29bf37, type: 2}
+  - {fileID: 11400000, guid: d060ece380500d746aec35334d5ae4a7, type: 2}
+  - {fileID: 11400000, guid: 020bb7ea801d31e45a5c30315727536e, type: 2}
+  extensionPool:
+  - {fileID: 11400000, guid: 54bfc757600c67f42b4c8be1853b93ba, type: 2}
+  - {fileID: 11400000, guid: 9ee8d083fe7781e4a8db15c2e650eb35, type: 2}
+  - {fileID: 11400000, guid: a620319d25d86c04b8d64c969bcd3dfb, type: 2}
+  - {fileID: 11400000, guid: 2db78b421ee0aa64584495596131429f, type: 2}
+  minComboLength: 4
+  maxComboLength: 7
+  phases:
+  - phaseName: GRAVE FURY
+    hpThreshold: 0.6
+    speedMultiplier: 1.06
+    damageMultiplier: 1.1
+    openingCombo: {fileID: 11400000, guid: 1b874a7d79fdf36478cc6e031b29bf37, type: 2}
+    auraColor: {r: 0.3, g: 1, b: 0.55, a: 1}
+  - phaseName: LAST RITES
+    hpThreshold: 0.25
+    speedMultiplier: 1.12
+    damageMultiplier: 1.2
+    openingCombo: {fileID: 11400000, guid: 020bb7ea801d31e45a5c30315727536e, type: 2}
+    auraColor: {r: 1, g: 0.15, b: 0.2, a: 1}
+  skinColor: {r: 0.62, g: 0.66, b: 0.6, a: 1}
+  hairColor: {r: 0.05, g: 0.05, b: 0.06, a: 1}
+  coatColor: {r: 0.08, g: 0.08, b: 0.1, a: 1}
+  pantsColor: {r: 0.1, g: 0.12, b: 0.1, a: 1}
+  capeColor: {r: 0.5, g: 0.05, b: 0.1, a: 1}
+  accentColor: {r: 0.08, g: 0.08, b: 0.1, a: 1}
+  bodyScale: 1.2
+  portrait: {fileID: 0}

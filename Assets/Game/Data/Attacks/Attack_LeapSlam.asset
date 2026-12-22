@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6c67d33be419cd4cb13b6e340359068, type: 3}
+  m_Name: Attack_LeapSlam
+  m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.AttackData
+  attackName: Leap Slam
+  attackType: 12
+  requiredDodge: 3
+  parryDirection: 0
+  schemaVersion: 2
+  leadIn: 0.25
+  telegraphDuration: 0.9
+  impactTime: 1.05
+  recoveryDuration: 0.75
+  windowScale: 1
+  damage: 20
+  isHeavy: 1
+  inflicts: 0
+  inflictTurns: 0
+  inflictPower: 0
+  animationClip: {fileID: 0}
+  impactSfx: {fileID: 0}
+  telegraphSfx: {fileID: 0}
+  impactEffect: {fileID: 0}
+  difficultyRating: 3
+  designNotes: Jumps high with both fists raised, hangs, then crashes down. BACKSTEP on the drop (cannot be parried).

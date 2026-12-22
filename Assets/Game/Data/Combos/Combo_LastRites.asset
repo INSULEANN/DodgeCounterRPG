@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4636502fc500ff4e9b97dd09deb9ff5, type: 3}
+  m_Name: Combo_LastRites
+  m_EditorClassIdentifier: DodgeCounter.Game::DodgeCounter.Data.ComboData
+  comboName: Last Rites
+  attacks:
+  - {fileID: 11400000, guid: a620319d25d86c04b8d64c969bcd3dfb, type: 2}
+  - {fileID: 11400000, guid: 14ad39f83d6bb0748aa631ec5a672c58, type: 2}
+  - {fileID: 11400000, guid: edc922fe8fa1991408ece24ee5e64110, type: 2}
+  - {fileID: 11400000, guid: d535157a861d9ba44a70e2582ab769bd, type: 2}
+  - {fileID: 11400000, guid: 65585fb415a552d4dab4a32074c12bc2, type: 2}
+  - {fileID: 11400000, guid: 010cd85a4ba5730498b65c8a49c89625, type: 2}
+  - {fileID: 11400000, guid: 55738450b42864c4695c16be6092295d, type: 2}
+  weight: 2.5
+  availableBelowHp: 0.25
+  minDifficultyIndex: 0
